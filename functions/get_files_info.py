@@ -8,10 +8,18 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         valid_target_dir = os.path.commonpath([working_dir_abs, target_dir]) == working_dir_abs
         if valid_target_dir == False:
             raise Exception(f'Error: Cannot list "{directory}" as it is outside the permitted working directory')
-        elif os.path.isdir(directory) == False:
+        elif os.path.isdir(target_dir) == False:
             raise Exception(f'Error: "{directory}" is not a directory')
         else:
             print(f'Success: "{directory}" is within the working directory')
+            objects_in_dir = os.listdir(target_dir)
+            print(objects_in_dir)
+            for obj in objects_in_dir:
+                abs_filepath = os.path.normpath(os.path.join(target_dir, obj))
+                file_name = os.path.basename(abs_filepath)
+                file_size = os.path.getsize(abs_filepath)
+                is_dir = os.path.isdir(abs_filepath)
+                print(f"- {file_name}: file_size={file_size} bytes, is_dir={is_dir}")
             pass
     except Exception as e:
         print(e)
