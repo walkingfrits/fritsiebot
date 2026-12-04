@@ -9,7 +9,7 @@ def write_file(working_directory: str, file_path: str, content: str) -> str:
         if valid_target_file == False:
             raise Exception(f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory')
         elif os.path.isdir(target_file) == True:
-            f'Error: Cannot write to "{file_path}" as it is a directory'
+            raise Exception(f'Error: Cannot write to "{file_path}" as it is a directory')
         else:
             os.makedirs(os.path.dirname(target_file), exist_ok=True)
             with open(target_file, "w") as f:
