@@ -15,7 +15,6 @@ def get_file_content(working_directory: str, file_path: str) -> str:
         else:
             with open(target_file, "r") as f:
                 content = f.read()
-                print(len(f.read()))
             # After reading the first MAX_CHARS...
                 if len(content) > MAX_CHARS:
                     content = content[:MAX_CHARS]
