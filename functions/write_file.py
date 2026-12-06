@@ -42,7 +42,7 @@ def write_file(working_directory: str, file_path: str, content: str) -> str:
             with open(target_file, "w") as f:
                 content = f.write(content)
             print(f'Successfully wrote to "{file_path}" ({content} characters written)')
-            return content
+            return f'Successfully wrote to "{file_path}" ({content} characters written)'
 
     except Exception as e:
         print(e)
