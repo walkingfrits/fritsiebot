@@ -22,10 +22,6 @@ messages = [
     {"role": "user", "content": args.user_prompt},
 ]
 
-'''client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=api_key,
-)'''
 
 client = OpenAI(
     base_url="http://localhost:11434/v1",
@@ -37,30 +33,40 @@ def main():
     generate_content(client, messages)
 
 def generate_content(client, messages):
-    response = client.chat.completions.create(
-        model="gemma4:12b",
-        messages=messages,
-        tools=available_functions,
-    )
-    if args.verbose == True:
-        print(f"User prompt: {args.user_prompt}")
-        print(f"Prompt tokens: {response.usage.prompt_tokens}")
-        print(f"Response tokens: {response.usage.completion_tokens}")
-    print("Response:")
-    print(response.choices[0].message.content)
-    message = response.choices[0].message
-    for tool_call in message.tool_calls:
-        function_args: dict = json.loads(tool_call.function.arguments or "{}")
-        result_message = call_function(tool_call, args.verbose)
-        try:
-            if len(result_message) == 0:
-                raise Exception("result_message is empty")
-            else:
-                if args.verbose == True:
-                    print(f"-> {result_message['content']}")
-        except Exception as e:
-            print(e)
-    pass
+    for _ in range(20):
+        response = client.chat.completions.create(
+            model="gemma4:12b",
+            messages=messages,
+            tools=available_functions,
+        )
+        if args.verbose == True:
+            print(f"User prompt: {args.user_prompt}")
+            print(f"Prompt tokens: {response.usage.prompt_tokens}")
+            print(f"Response tokens: {response.usage.completion_tokens}")
+        print("Response:")
+        print(response.choices[0].message)
+        message = response.choices[0].message
+        messages.append(message)
+        if message.tool_calls is None:
+                print(message.content)
+                break
+        for tool_call in message.tool_calls:
+            result_message = call_function(tool_call, args.verbose)
+            messages.append(result_message)
+            for m in messages:
+                print(type(m), m["content"] if isinstance(m, dict) else m.content)
+            #print(messages)
+            try:
+                if len(result_message) == 0:
+                    raise Exception("result_message is empty")
+                else:
+                    if args.verbose == True:
+                        print(f"-> {result_message['content']}")
+                    if _ == 19:
+                        exit("Could't get result")
+            except Exception as e:
+                print(e)
+    return message.content
 
 
 if __name__ == "__main__":

@@ -30,14 +30,15 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         else:
             print(f'Success: "{directory}" is within the working directory')
             objects_in_dir = os.listdir(target_dir)
-            print(objects_in_dir)
+            content = ""
             for obj in objects_in_dir:
                 abs_filepath = os.path.normpath(os.path.join(target_dir, obj))
                 file_name = os.path.basename(abs_filepath)
                 file_size = os.path.getsize(abs_filepath)
                 is_dir = os.path.isdir(abs_filepath)
                 print(f"- {file_name}: file_size={file_size} bytes, is_dir={is_dir}")
-            pass
+                content += f"- {file_name}: file_size={file_size} bytes, is_dir={is_dir}\n"
+            return content
     except Exception as e:
         print(e)
 
