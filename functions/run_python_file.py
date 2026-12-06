@@ -1,12 +1,39 @@
 import os
 import subprocess
 
+
+schema_run_python_file = {
+    "type": "function",
+    "function": {
+        "name": "run_python_file",
+        "description": "runs a specified .py file relative to the working directory",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Directory path to run a specified .py file from, relative to the working directory",
+                },
+                "working_directory": {
+                    "type": "string",
+                    "description": "Directory path of your working directory",
+                },
+            },
+        },
+    },
+}
+
+
+
 def run_python_file(
     working_directory: str, file_path: str, args: list[str] | None = None
 ) -> str:
     try:
         working_dir_abs = os.path.abspath(working_directory)
         target_file = os.path.normpath(os.path.join(working_dir_abs, file_path))
+        print(working_dir_abs)
+        print(target_file)
+        print(os.path.isfile("/home/frits/Projecten/fritsiebot/caclulator/tests.py"))
             # Will be True or False
         valid_target_file = os.path.commonpath([working_dir_abs, target_file]) == working_dir_abs
         if valid_target_file == False:

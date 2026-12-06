@@ -2,6 +2,29 @@ import os
 import io
 from constants import MAX_CHARS
 
+
+schema_get_file_content = {
+    "type": "function",
+    "function": {
+        "name": "get_file_content",
+        "description": "reads a specified file relative to the working directory",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Directory path to read a specified file from, relative to the working directory",
+                },
+                "working_directory": {
+                    "type": "string",
+                    "description": "Directory path of your working directory",
+                },
+            },
+        },
+    },
+}
+
+
 def get_file_content(working_directory: str, file_path: str) -> str:
     try:
         working_dir_abs = os.path.abspath(working_directory)

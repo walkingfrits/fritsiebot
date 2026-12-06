@@ -1,10 +1,11 @@
 import os
 import argparse
 import json
+
 from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 load_dotenv()
 api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -21,9 +22,14 @@ messages = [
     {"role": "user", "content": args.user_prompt},
 ]
 
-client = OpenAI(
+'''client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=api_key,
+)'''
+
+client = OpenAI(
+    base_url="http://localhost:11434/v1",
+    api_key="ollama",
 )
 
 
@@ -32,7 +38,7 @@ def main():
 
 def generate_content(client, messages):
     response = client.chat.completions.create(
-        model="openrouter/free",
+        model="gemma4:12b",
         messages=messages,
         tools=available_functions,
     )
@@ -44,8 +50,16 @@ def generate_content(client, messages):
     print(response.choices[0].message.content)
     message = response.choices[0].message
     for tool_call in message.tool_calls:
-        function_args = json.loads(tool_call.function.arguments or "{}")
-        print(f"Calling function: {tool_call.function.name}({function_args})")
+        function_args: dict = json.loads(tool_call.function.arguments or "{}")
+        result_message = call_function(tool_call, args.verbose)
+        try:
+            if len(result_message) == 0:
+                raise Exception("result_message is empty")
+            else:
+                if args.verbose == True:
+                    print(f"-> {result_message['content']}")
+        except Exception as e:
+            print(e)
     pass
 
 
