@@ -34,6 +34,7 @@ def main():
 
 def generate_content(client, messages):
     for _ in range(20):
+        print(_)
         response = client.chat.completions.create(
             model="gemma4:12b",
             messages=messages,
@@ -47,15 +48,15 @@ def generate_content(client, messages):
         print(response.choices[0].message)
         message = response.choices[0].message
         messages.append(message)
+        #print(message.tool_calls)
         if message.tool_calls is None:
                 print(message.content)
                 break
         for tool_call in message.tool_calls:
             result_message = call_function(tool_call, args.verbose)
             messages.append(result_message)
-            for m in messages:
-                print(type(m), m["content"] if isinstance(m, dict) else m.content)
-            #print(messages)
+            '''for m in messages:
+                print(type(m), m["content"] if isinstance(m, dict) else m.content)'''
             try:
                 if len(result_message) == 0:
                     raise Exception("result_message is empty")
